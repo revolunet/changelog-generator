@@ -13,11 +13,12 @@ The changelog is generated with an LLM using an OpenAI API-compatible endpoint v
 ## User Interface
 
 - **Repo selection:** fuzzy autocomplete (multi-select) sourced from `/api/repos`
-- **Prompt selection:** user picks from three presets, then can freely edit before submitting:
+- **Prompt selection:** user picks from presets loaded from `src/data/prompts/` (one `.md` file per preset), then can freely edit before submitting. Presets are loaded server-side at request time — the filename (without extension, kebab-case converted to Title Case) becomes the preset name. Default presets:
   - *User-oriented changelog* — plain language, focuses on impact and new features
   - *Technical changelog* — precise, developer-focused, references files/functions when relevant
   - *Fun changelog* — casual and entertaining tone
 - **Date range:** a slider defaulting to the last 30 days. Minimum 1 day, maximum 1 year. The selected range is displayed as human-readable dates (e.g. "Feb 17 – Mar 19, 2026").
+- **Language selector:** flag buttons to choose output language — 🇬🇧 English (default) or 🇫🇷 Français; the selected language is passed to the API and injected as an instruction into the LLM prompt
 - **Generate button:** disabled while processing
 - **Output:** smooth spinner during generation; changelog streamed and rendered as markdown once available
 - **Copy button:** copies the generated markdown to clipboard
@@ -39,7 +40,7 @@ Returns a flat list of `org/repo` slugs for all repositories in the configured o
 }
 ```
 
-Fetches all public repos for each org in `ALLOWED_GITHUB_ORGS` via the GitHub API. Paginates automatically (handles orgs with >100 repos). Results are sorted alphabetically.
+Fetches all public repos for each org in `ALLOWED_GITHUB_ORGS` via the GitHub API. Paginates automatically (handles orgs with >100 repos). Results are sorted alphabetically. The aggregated result is cached in memory for **5 minutes** to avoid redundant GitHub API calls.
 
 ---
 
@@ -53,7 +54,8 @@ Fetches commits for the given repos and date range, then streams a changelog fro
   "repos": ["my-org/repo-a", "my-org/repo-b"],
   "prompt": "Generate a user-friendly changelog...",
   "since": "2026-02-17T00:00:00Z",
-  "until": "2026-03-19T23:59:59Z"
+  "until": "2026-03-19T23:59:59Z",
+  "language": "en"
 }
 ```
 

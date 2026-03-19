@@ -2,24 +2,26 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-
-const PRESETS: Record<string, string> = {
-  "User-oriented": `Generate a user-friendly changelog for the following repositories based on the provided git commits. Focus on features, improvements, and bug fixes that matter to end users. Use clear, friendly, non-technical language. Group changes by category (✨ New Features, 🔧 Improvements, 🐛 Bug Fixes). Omit internal refactoring and minor chores. Format as well-structured markdown. Use french language.`,
-  Technical: `Generate a detailed technical changelog for the following repositories based on the provided git commits. Include all changes grouped by type: Features, Bug Fixes, Performance, Refactoring, Dependencies, Breaking Changes. Include relevant commit hashes where applicable. Be comprehensive and precise. Format as markdown. Use french language.`,
-  Fun: `Generate a fun and entertaining changelog for the following repositories based on the provided git commits. Use humor, creative descriptions, and personality while still being informative. Make it engaging and memorable — imagine writing for a developer newsletter. Format as markdown. Use french language.`,
-};
+import type { Presets } from "@/lib/prompts";
 
 interface PromptEditorProps {
   value: string;
   onChange: (value: string) => void;
+  presets: Presets;
 }
 
-export default function PromptEditor({ value, onChange }: PromptEditorProps) {
-  const [activePreset, setActivePreset] = useState<string>("User-oriented");
+export default function PromptEditor({
+  value,
+  onChange,
+  presets,
+}: PromptEditorProps) {
+  const [activePreset, setActivePreset] = useState<string>(
+    Object.keys(presets)[0] ?? "",
+  );
 
   const selectPreset = (name: string) => {
     setActivePreset(name);
-    onChange(PRESETS[name]);
+    onChange(presets[name]);
   };
 
   const handleTextChange = (text: string) => {
@@ -30,7 +32,7 @@ export default function PromptEditor({ value, onChange }: PromptEditorProps) {
   return (
     <div className="space-y-3">
       <div className="flex gap-2 flex-wrap">
-        {Object.keys(PRESETS).map((name) => (
+        {Object.keys(presets).map((name) => (
           <button
             key={name}
             onClick={() => selectPreset(name)}
@@ -48,7 +50,7 @@ export default function PromptEditor({ value, onChange }: PromptEditorProps) {
       <textarea
         value={value}
         onChange={(e) => handleTextChange(e.target.value)}
-        rows={4}
+        rows={10}
         className="w-full px-4 py-3 bg-slate-800/60 border border-slate-700/50 rounded-xl text-sm text-slate-300 placeholder-slate-500 focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/20 transition-all resize-none leading-relaxed"
         placeholder="Enter your custom prompt..."
       />

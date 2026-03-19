@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+let cache: { repos: string[]; expiresAt: number } | null = null;
+
 export async function GET() {
+  if (cache && Date.now() < cache.expiresAt) {
+    return NextResponse.json(cache.repos);
+  }
   const orgs = (process.env.ALLOWED_GITHUB_ORGS || "")
     .split(",")
     .map((s) => s.trim())
@@ -48,5 +55,7 @@ export async function GET() {
     })
   );
 
-  return NextResponse.json(allRepos.sort());
+  const sorted = allRepos.sort();
+  cache = { repos: sorted, expiresAt: Date.now() + CACHE_TTL_MS };
+  return NextResponse.json(sorted);
 }

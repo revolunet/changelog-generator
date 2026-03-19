@@ -57,7 +57,7 @@ async function fetchCommits(repo: string, days: number): Promise<string> {
 }
 
 export async function POST(req: Request) {
-  const { repos, days = 30, customPrompt } = await req.json();
+  const { repos, days = 30, customPrompt, language = "en" } = await req.json();
 
   if (!repos || repos.length === 0) {
     return new Response("No repositories selected", { status: 400 });
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   const context = repos
     .map(
       (repo: string, i: number) =>
-        `## Repository: ${repo}\n\n${commitsData[i]}`,
+        `## Repository: [${repo}](https://github.com/${repo}) \n\n${commitsData[i]}`,
     )
     .join("\n\n---\n\n");
 
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     messages: [
       {
         role: "user",
-        content: `${customPrompt}\n\nHere are the git commits from the last ${days} days:\n\n${context}`,
+        content: `${customPrompt}\n\nIMPORTANT: Write the entire changelog in ${language === "fr" ? "French (français)" : "English"}. Embed GitHub links to references commits and issues. Here are the git commits from the last ${days} days:\n\n${context}`,
       },
     ],
     maxTokens: 4096,
