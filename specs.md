@@ -40,7 +40,7 @@ Returns a flat list of `org/repo` slugs for all repositories in the configured o
 }
 ```
 
-Fetches all public repos for each org in `ALLOWED_GITHUB_ORGS` via the GitHub API. Paginates automatically (handles orgs with >100 repos). Results are sorted alphabetically. The aggregated result is cached in memory for **5 minutes** to avoid redundant GitHub API calls.
+Fetches all public repos for each org in `ALLOWED_GITHUB_ORGS` via the GitHub API. Paginates automatically (handles orgs with >100 repos). Only returns repos with a `pushed_at` date within the last **180 days** — pagination stops early once a page contains any repo older than that cutoff (API results are sorted by `updated` descending). Results are sorted alphabetically. The aggregated result is cached in memory for **5 minutes** to avoid redundant GitHub API calls.
 
 ---
 

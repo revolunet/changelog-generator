@@ -25,6 +25,7 @@ async function fetchCommits(repo: string, days: number): Promise<string> {
     headers["Authorization"] = `token ${process.env.GITHUB_TOKEN}`;
   }
 
+  console.log(`fetch commits for ${repo} `);
   try {
     const response = await fetch(
       `https://api.github.com/repos/${repo}/commits?since=${since}&until=${until}&per_page=100`,
@@ -79,6 +80,8 @@ export async function POST(req: Request) {
     )
     .join("\n\n---\n\n");
 
+  console.log(`generate changelog text for ${repos.join(",")} `);
+
   const openai = createOpenAI({
     baseURL: process.env.OPENAI_API_BASE_URL || "https://api.openai.com/v1",
     apiKey: process.env.OPENAI_API_KEY,
@@ -89,7 +92,7 @@ export async function POST(req: Request) {
     messages: [
       {
         role: "user",
-        content: `${customPrompt}\n\nIMPORTANT: Write the entire changelog in ${language === "fr" ? "French (français)" : "English"}. Embed GitHub links to references commits and issues. Here are the git commits from the last ${days} days:\n\n${context}`,
+        content: `${customPrompt}\n\nIMPORTANT: Write the entire changelog in ${language === "fr" ? "French (français)" : "English"}. Embed GitHub links to references commits and issues. Add a link to [the project commits](https://github.com/[org]/[repo]/commits) at the end. Here are the git commits from the last ${days} days:\n\n${context}`,
       },
     ],
     maxTokens: 4096,

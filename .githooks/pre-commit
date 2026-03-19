@@ -1,0 +1,12 @@
+#!/bin/bash
+# Talisman pre-commit hook — prevents secrets/credentials from being committed
+# Install talisman: https://github.com/thoughtworks/talisman#installation
+
+if ! command -v talisman &>/dev/null; then
+  echo "WARNING: talisman is not installed. Skipping secrets scan."
+  echo "Install it to enable pre-commit secret scanning:"
+  echo "  curl --silent https://raw.githubusercontent.com/thoughtworks/talisman/main/global_install_scripts/install.bash | bash -s -- pre-commit"
+  exit 0
+fi
+
+talisman --githook pre-commit

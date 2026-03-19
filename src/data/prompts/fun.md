@@ -1,7 +1,5 @@
-Generate a fun and entertaining changelog for the following repositories based on the provided git commits.
+Generate a fun but professionnal changelog for the following repositories based on the provided git commits.
 
-Use humor, creative descriptions, and personality while still being informative.
-
-Make it engaging and memorable — imagine writing for a developer newsletter.
+Use creative descriptions, and make it memorable — imagine writing the product review for a professionnal developer newsletter.
 
 Format as markdown.
